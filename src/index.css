@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F3F2EE;
+  --color-border-hairline: #E5E7EB;
+  --color-border-strong: #D1D5DB;
+  --color-navy: #162B49;
+  --color-navy-hover: #1E3A63;
+  --color-steel: #3B5B7E;
+  --color-teal: #1E7F7A;
+  --color-teal-soft: #EBF5F4;
+  --color-ink: #1F2937;
+  --color-ink-muted: #525B68;
+  --color-ink-subtle: #6B7280;
+  --color-amber-cue: #9A5B13;
+  --color-amber-soft: #FCF6EE;
+  --color-crimson-cue: #A62626;
+  --color-crimson-soft: #FDF2F2;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.reading-measure {
+  max-width: 68ch;
+}
+
+.word-token {
+  border-radius: 3px;
+  transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.word-token:hover {
+  background-color: #EAECEF;
+  color: #162B49;
+}
+
+.word-token-selected {
+  background-color: #E3F0EF;
+  color: #162B49;
+}
+
+.word-token-unfamiliar {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #1E7F7A;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.word-token-review {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: #9A5B13;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars for reading workspace */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D5D8DE;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B8BEC8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

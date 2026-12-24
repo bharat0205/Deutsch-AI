@@ -1,0 +1,6 @@
+{
+  "name": "Deutsch AI",
+  "description": "Adaptive, comprehensible-input German learning platform with interactive reading, listening immersion, AI conversation, writing feedback, and SM-2 vocabulary acquisition.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
