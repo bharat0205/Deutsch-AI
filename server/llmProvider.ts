@@ -1,3 +1,4 @@
+import OpenAI from "openai";
 import { GoogleGenAI } from "@google/genai";
 import crypto from "crypto";
 
@@ -33,59 +34,87 @@ export interface ProviderStatus {
   endpointLabel: string;
 }
 
-const DEFAULT_GEMINI_MODEL = "gemini-helium";
+const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 const DEFAULT_GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 const DEFAULT_GEMINI_DIALOGUE_TTS_MODEL = "gemini-3.8-flash-tts";
+
+// FreeLLMAPI unified key from user configuration
+const FREEllMAPI_API_KEY = process.env.FREELLMAPI_API_KEY?.trim();
+const FREEllMAPI_BASE_URL = process.env.LLM_BASE_URL?.trim() || "http://localhost:3001/v1";
 
 // In-memory LRU-like cache (bounded to 300 entries to conserve memory & tokens)
 const responseCache = new Map<string, { data: unknown; provider: string; model: string; createdAt: number }>();
 const MAX_CACHE_ENTRIES = 300;
 const CACHE_TTL_MS = 1000 * 60 * 60 * 12;
 
-let geminiClient: GoogleGenAI | null = null;
-let geminiAudioClient: GoogleGenAI | null = null;
+let openAiCompatibleClient: OpenAI | null = null;
 
-function getGeminiClient(): GoogleGenAI {
-  if (!geminiClient) {
-    geminiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: { headers: { "User-Agent": "aistudio-build" } },
+function getOpenAiCompatibleClient(): OpenAI {
+  if (!openAiCompatibleClient) {
+    openAiCompatibleClient = new OpenAI({
+      apiKey: FREEllMAPI_API_KEY || "",
+      baseURL: FREEllMAPI_BASE_URL,
     });
+  }
+  return openAiCompatibleClient;
+}
+
+// Track Gemini client for TTS compatibility (kept for reference but won't auto-route new calls)
+let geminiClient: any | null = null;
+let geminiAudioClient: any | null = null;
+
+function getGeminiClient(): any {
+  if (!geminiClient) {
+    const gk = process.env.GEMINI_API_KEY?.trim();
+    if (gk) {
+      geminiClient = new GoogleGenAI({
+        apiKey: gk,
+        httpOptions: { headers: { "User-Agent": "aistudio-build" } },
+      });
+    }
   }
   return geminiClient;
 }
 
-function getGeminiAudioClient(): GoogleGenAI {
+function getGeminiAudioClient(): any {
   if (!geminiAudioClient) {
-    geminiAudioClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      apiVersion: "v1beta",
-      httpOptions: { headers: { "User-Agent": "aistudio-build" } },
-    });
+    const gk = process.env.GEMINI_API_KEY?.trim();
+    if (gk) {
+      geminiAudioClient = new GoogleGenAI({
+        apiKey: gk,
+        apiVersion: "v1beta",
+        httpOptions: { headers: { "User-Agent": "aistudio-build" } },
+      });
+    }
   }
   return geminiAudioClient;
 }
 
 export function getProviderStatus(): ProviderStatus {
+  const hasFreeLlmApiKey = !!FREEllMAPI_API_KEY;
   const customBaseUrl = process.env.LLM_BASE_URL?.trim();
-  const customApiKey = process.env.LLM_API_KEY?.trim();
-  const customModel = process.env.LLM_MODEL?.trim() || "auto";
+  const customApiKey = FREEllMAPI_API_KEY;
 
-  if (customBaseUrl && customApiKey) {
-    let hostLabel = "custom endpoint";
-    try {
-      hostLabel = new URL(customBaseUrl).host;
-    } catch {
-      hostLabel = "custom endpoint";
+  if (hasFreeLlmApiKey) {
+    // FreeLLMAPI unified key takes precedence when set
+    // If LLM_BASE_URL is explicitly set, we can also use it; otherwise default
+    let hostLabel = "FreeLLMAPI router";
+    if (customBaseUrl) {
+      try {
+        hostLabel = new URL(customBaseUrl).host;
+      } catch {
+        hostLabel = "FreeLLMAPI router";
+      }
     }
     return {
       activeProvider: "openai-compatible",
-      model: customModel,
-      hasTts: Boolean(process.env.GEMINI_API_KEY?.trim()),
-      endpointLabel: `OpenAI-compatible (${hostLabel})`,
+      model: "auto",
+      hasTts: Boolean(hasFreeLlmApiKey),
+      endpointLabel: `FreeLLMAPI (${hostLabel})`,
     };
   }
 
+  // Legacy Gemini check
   if (process.env.GEMINI_API_KEY?.trim()) {
     return {
       activeProvider: "gemini",
@@ -181,59 +210,37 @@ async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
 }
 
 async function callOpenAICompatible<T>(options: LLMCallOptions): Promise<LLMResponse<T>> {
-  const baseUrl = (process.env.LLM_BASE_URL || "").trim().replace(/\/+$/, "");
-  const apiKey = (process.env.LLM_API_KEY || "").trim();
   const model = (process.env.LLM_MODEL || "auto").trim();
-
-  const endpoint = baseUrl.endsWith("/chat/completions")
-    ? baseUrl
-    : `${baseUrl}/chat/completions`;
+  const client = getOpenAiCompatibleClient();
 
   const systemSuffix = options.expectJson
     ? "\n\nRespond ONLY with valid JSON matching the requested schema. Do not include markdown fences or extra commentary."
     : "";
 
-  const body: Record<string, unknown> = {
-    model,
-    messages: [
-      { role: "system", content: options.systemInstruction + systemSuffix },
-      { role: "user", content: options.prompt },
-    ],
-    stream: false,
-  };
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+    {
+      role: "system",
+      content: options.systemInstruction + systemSuffix,
+    },
+    {
+      role: "user",
+      content: options.prompt,
+    },
+  ];
 
-  if (options.expectJson) {
-    body.response_format = { type: "json_object" };
-  }
-  if (options.maxTokens) {
-    body.max_tokens = options.maxTokens;
-  }
-
-  const responseData = await withRetry(async () => {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(body),
+  const completion = await withRetry(async () => {
+    return await client.chat.completions.create({
+      model,
+      messages,
+      temperature: options.fast ? 0.3 : 0.6,
+      max_tokens: options.maxTokens,
+      response_format: options.expectJson ? { type: "json_object" } : undefined,
     });
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      throw new Error(`LLM provider returned HTTP ${res.status}: ${errText.slice(0, 280)}`);
-    }
-
-    return (await res.json()) as {
-      model?: string;
-      choices?: Array<{ message?: { content?: string } }>;
-      usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
-    };
   });
 
-  const text = responseData.choices?.[0]?.message?.content?.trim() || "";
+  const text = completion.choices[0]?.message?.content?.trim() || "";
   if (!text) {
-    throw new Error("The configured AI provider returned an empty response.");
+    throw new Error("The FreeLLMAPI provider returned an empty response.");
   }
 
   let parsed: T;
@@ -247,9 +254,10 @@ async function callOpenAICompatible<T>(options: LLMCallOptions): Promise<LLMResp
     parsed = text as unknown as T;
   }
 
-  const promptTokens = responseData.usage?.prompt_tokens ?? estimateTokens(options.systemInstruction + options.prompt);
-  const completionTokens = responseData.usage?.completion_tokens ?? estimateTokens(text);
-  const totalTokens = responseData.usage?.total_tokens ?? promptTokens + completionTokens;
+  const usage = completion.usage;
+  const promptTokens = usage?.prompt_tokens ?? estimateTokens(options.systemInstruction + options.prompt);
+  const completionTokens = usage?.completion_tokens ?? estimateTokens(text);
+  const totalTokens = usage?.total_tokens ?? promptTokens + completionTokens;
 
   return {
     data: parsed,
@@ -257,16 +265,19 @@ async function callOpenAICompatible<T>(options: LLMCallOptions): Promise<LLMResp
       promptTokens,
       completionTokens,
       totalTokens,
-      estimated: !responseData.usage?.total_tokens,
+      estimated: !usage?.total_tokens,
     },
-    provider: "openai-compatible",
-    model: responseData.model || model,
+    provider: "freellmapi",
+    model: completion.model || model,
     cached: false,
   };
 }
 
 async function callGemini<T>(options: LLMCallOptions): Promise<LLMResponse<T>> {
   const ai = getGeminiClient();
+  if (!ai) {
+    throw new Error("Gemini client not available. Configure GEMINI_API_KEY or use FreeLLMAPI with LLM_BASE_URL and LLM_API_KEY.");
+  }
 
   const payload: Record<string, unknown> = {
     model: DEFAULT_GEMINI_MODEL,

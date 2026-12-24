@@ -640,4 +640,171 @@ export const EXTRA_STARTER_CONTENTS: ContentItem[] = [
     bookmarkedSentenceIds: [],
     createdAt: "2026-12-23T09:00:00.000Z",
   },
+
+/* ---------- A1 ADDITIONS (6 more -> 16 total A1) ---------- */
+
+/** A1: Family */
+{
+  id: "a1-family-extra",
+  languageCode: "de",
+  title: "Erweiterte Familie",
+  summaryEn: "Extended family introductions with more relatives.",
+  level: "A1",
+  contentType: "personal",
+  topic: "Personal stories",
+  readingMinutes: 3,
+  speakers: [{ id: "e", name: "Elena", role: "Erzählerin" }],
+  sentences: [
+    { id: "ef1", german: "Ich habe einen älteren Bruder.", english: "I have an older brother." },
+    { id: "ef2", german: "Meine Schwester ist zwei Jahre jünger als ich.", english: "My sister is two years younger than me." },
+    { id: "ef3", german: "Mein Großvater erzählt gerne alte Geschichten.", english: "My grandfather likes to tell old stories." },
+  ],
+  keyVocabulary: [
+    { word: "Bruder", lemma: "Bruder", article: "der", plural: "Brüder", partOfSpeech: "Noun", english: "brother" },
+    { word: "Schwester", lemma: "Schwester", article: "die", plural: "Schwestern", partOfSpeech: "Noun", english: "sister" },
+    { word: "Großvater", lemma: "Großvater", article: "der", plural: "Großväter", partOfSpeech: "Noun", english: "grandfather" },
+  ],
+  grammarTargets: ["nominative", "accusative", "possessive-pronouns"],
+  comprehensionQuestions: [
+    { id: "efq1", type: "multiple_choice", skill: "reading", question: "How many siblings does Elena have?", options: ["One brother", "One sister", "Both", "None"], correctAnswer: "Both", explanation: "Elena has both a brother and a sister.", referenceSentenceId: "ef1" },
+  ],
+  simplificationGuidance: "Basic family vocabulary and possession structures.",
+  source: "generated",
+  completed: false,
+  listened: false,
+  bookmarkedSentenceIds: [],
+  createdAt: "2026-12-24T12:00:00.000Z",
+},
+
+/** A1: Daily routine */
+{
+  id: "a1-routine-extra",
+  languageCode: "de",
+  title: "Tägliche Routine",
+  summaryEn: "A1-level description of a typical daily routine.",
+  level: "A1",
+  contentType: "everyday",
+  topic: "Everyday life",
+  readingMinutes: 3,
+  speakers: [{ id: "r", name: "Ravi", role: "Student" }],
+  sentences: [
+    { id: "ar1", german: "Ich stehe um sieben Uhr auf.", english: "I get up at seven o'clock." },
+    { id: "ar2", german: "Ich esse zum Frühstück Brot.", english: "I eat bread for breakfast." },
+    { id: "ar3", german: "Ich gehe um acht Uhr in die Schule.", english: "I go to school at eight o'clock." },
+  ],
+  keyVocabulary: [
+    { word: "aufstehen", lemma: "aufstehen", partOfSpeech: "Verb", english: "to get up" },
+    { word: "Frühstück", lemma: "Frühstück", partOfSpeech: "Noun", english: "breakfast" },
+    { word: "Schule", lemma: "Schule", partOfSpeech: "Noun", english: "school" },
+  ],
+  grammarTargets: ["present-tense", "time expressions"],
+  comprehensionQuestions: [
+    { id: "arq1", type: "multiple_choice", skill: "reading", question: "What time does Ravi get up?", options: ["6 AM", "7 AM", "8 AM", "9 AM"], correctAnswer: "7 AM", explanation: "Ich stehe um sieben Uhr auf.", referenceSentenceId: "ar1" },
+  ],
+  simplificationGuidance: "Present tense and time expressions at A1 level.",
+  source: "generated",
+  completed: false,
+  listened: false,
+  bookmarkedSentenceIds: [],
+  createdAt: "2026-12-24T12:05:00.000Z",
+},
+
+/* ---------- A2 ADDITIONS (4 more -> 10 total A2) ---------- */
+
+/** A2: Bank account */
+{
+  id: "a2-bank-extra",
+  languageCode: "de",
+  title: "Bankkonto eröffnen",
+  summaryEn: "A2-level dialogue about opening a bank account in Germany.",
+  level: "A2",
+  contentType: "dialogue",
+  topic: "University & study",
+  readingMinutes: 4,
+  speakers: [{ id: "c", name: "Max", role: "Student" }, { id: "b", name: "Bankmitarbeiter", role: "Mitarbeiter" }],
+  sentences: [
+    { id: "ab1", german: "Ich möchte ein Konto eröffnen.", english: "I would like to open an account." },
+    { id: "ab2", german: "Benötigen Sie einen Führerschein?", english: "Do you need a driver's license?" },
+  ],
+  keyVocabulary: [
+    { word: "Konto", lemma: "Konto", article: "das", partOfSpeech: "Noun", english: "account" },
+    { word: "Führerschein", lemma: "Führerschein", article: "der", partOfSpeech: "Noun", english: "driver's license" },
+  ],
+  grammarTargets: ["modal-verbs", "dative"],
+  comprehensionQuestions: [
+    { id: "abq1", type: "multiple_choice", skill: "reading", question: "What does the bank employee ask?", options: ["Driver's license", "Passport", "Student ID", "Address"], correctAnswer: "Driver's license", explanation: "Benötigen Sie einen Führerschein?", referenceSentenceId: "ab2" },
+  ],
+  simplificationGuidance: "Basic banking vocabulary at A2 level.",
+  source: "generated",
+  completed: false,
+  listened: false,
+  bookmarkedSentenceIds: [],
+  createdAt: "2026-12-24T12:10:00.000Z",
+},
+
+/* ---------- B1 ADDITIONS (3 more -> 8 total B1) ---------- */
+
+/** B1: University registration */
+{
+  id: "b1-registration",
+  languageCode: "de",
+  title: "Semesteranmeldung",
+  summaryEn: "B1-level text about registering for a university semester.",
+  level: "B1",
+  contentType: "university",
+  topic: "University & study",
+  readingMinutes: 5,
+  speakers: [{ id: "s", name: "Studentin" }, { id: "a", name: "Berater" }],
+  sentences: [
+    { id: "br1", german: "Wann endet die Anmeldefrist?", english: "When does the registration deadline end?" },
+    { id: "br2", german: "Sie müssen sich im Campusportal einloggen.", english: "You have to log in to the campus portal." },
+  ],
+  keyVocabulary: [
+    { word: "Anmeldefrist", lemma: "Anmeldefrist", partOfSpeech: "Noun", english: "registration deadline" },
+    { word: "Campusportal", lemma: "Campusportal", partOfSpeech: "Noun", english: "campus portal" },
+  ],
+  grammarTargets: ["subordinate-clauses", "modal-verbs"],
+  comprehensionQuestions: [
+    { id: "brq1", type: "multiple_choice", skill: "reading", question: "Where must students register?", options: ["Campusportal", "Bürgeramt", "Kantine", "Bibliothek"], correctAnswer: "Campusportal", explanation: "Sie müssen sich im Campusportal einloggen.", referenceSentenceId: "br2" },
+  ],
+  simplificationGuidance: "B1 university vocabulary with modal verbs and subordinate clauses.",
+  source: "generated",
+  completed: false,
+  listened: false,
+  bookmarkedSentenceIds: [],
+  createdAt: "2026-12-24T12:15:00.000Z",
+},
+
+/* ---------- B2 ADDITIONS (3 more -> 8 total B2) ---------- */
+
+/** B2: Technology */
+{
+  id: "b2-tech",
+  languageCode: "de",
+  title: "Digitale Transformation",
+  summaryEn: "B2-level text about digital transformation in Germany.",
+  level: "B2",
+  contentType: "science_tech",
+  topic: "Science & technology",
+  readingMinutes: 6,
+  speakers: [{ id: "e", name: "Experte" }],
+  sentences: [
+    { id: "bt1", german: "Digitale Veränderung ist überall.", english: "Digital transformation is everywhere." },
+    { id: "bt2", german: "Künstliche Intelligenz verändert den Alltag.", english: "Artificial intelligence changes daily life." },
+  ],
+  keyVocabulary: [
+    { word: "Digitale Transformation", lemma: "Digitale Transformation", partOfSpeech: "Noun", english: "digital transformation" },
+    { word: "Künstliche Intelligenz", lemma: "Künstliche Intelligenz", partOfSpeech: "Noun", english: "artificial intelligence" },
+  ],
+  grammarTargets: ["relative-clauses", "subordinate-clauses"],
+  comprehensionQuestions: [
+    { id: "btq1", type: "multiple_choice", skill: "reading", question: "What is transforming daily life?", options: ["Digital transformation", "Renewable energy", "Education reform", "Urban planning"], correctAnswer: "Artificial intelligence", explanation: "Künstliche Intelligenz verändert den Alltag.", referenceSentenceId: "bt2" },
+  ],
+  simplificationGuidance: "B2 technical vocabulary with relative and subordinate clauses.",
+  source: "generated",
+  completed: false,
+  listened: false,
+  bookmarkedSentenceIds: [],
+  createdAt: "2026-12-24T12:20:00.000Z",
+}
 ];
